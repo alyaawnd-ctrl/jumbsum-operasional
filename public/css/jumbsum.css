@@ -1384,12 +1384,12 @@ a:hover {
 
 @media (min-width: 768px) {
     .js-sale-row {
-        grid-template-columns: minmax(200px, 2fr) minmax(120px, 1fr) minmax(95px, 0.8fr) minmax(130px, 1fr) auto;
+        grid-template-columns: minmax(160px, 2fr) minmax(110px, 1fr) minmax(85px, 0.8fr) minmax(110px, 1fr) auto;
         gap: 12px;
     }
 
     .js-borrow-row {
-        grid-template-columns: minmax(220px, 2fr) minmax(130px, 1fr) auto;
+        grid-template-columns: minmax(180px, 2fr) minmax(115px, 1fr) auto;
         gap: 12px;
     }
 }
