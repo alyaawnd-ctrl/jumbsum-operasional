@@ -13,6 +13,11 @@
             : 'Kelola seluruh pencatatan pendapatan dan rincian penjualan menu JumbSum.'"
     >
         <x-slot:actions>
+            @unless ($user->isKaryawan())
+                <x-button variant="secondary" icon="restaurant_menu" :href="route('menus.index')">
+                    Kelola Menu
+                </x-button>
+            @endunless
             @if (! $user->isKaryawan() || $employee)
                 <x-button variant="primary" icon="add_circle" :href="route('sales.create')">
                     {{ $user->isKaryawan() ? 'Catat Penjualan' : 'Tambah Penjualan' }}

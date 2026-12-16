@@ -36,14 +36,20 @@ class SalesTest extends TestCase
             'status' => 'berlangsung',
         ]);
 
-        $ayam = Menu::where('menu_name', 'Dimsum Ayam Original')->firstOrFail(); // 15000
-        $udang = Menu::where('menu_name', 'Dimsum Udang')->firstOrFail(); // 18000
+        $ori = Menu::where('menu_name', 'Dimsum Ori')->firstOrFail(); // 15000
+        $mentai = Menu::where('menu_name', 'Dimsum Mentai')->firstOrFail(); // 17000
+
+        $this->actingAs($owner)
+            ->get(route('sales.index'))
+            ->assertOk()
+            ->assertSee('Kelola Menu');
 
         $this->actingAs($owner)
             ->get(route('sales.create'))
             ->assertOk()
             ->assertSee('Tambah Data Penjualan')
-            ->assertSee('Dimsum Ayam Original');
+            ->assertSee('Dimsum Ori')
+            ->assertSee('Dimsum Mentai');
 
         $this->actingAs($owner)
             ->post(route('sales.store'), [
@@ -51,15 +57,15 @@ class SalesTest extends TestCase
                 'employee_id' => $employee->id,
                 'sale_date' => now()->format('Y-m-d\TH:i'),
                 'items' => [
-                    ['menu_id' => $ayam->id, 'quantity' => 3],  // 45.000
-                    ['menu_id' => $udang->id, 'quantity' => 2], // 36.000
+                    ['menu_id' => $ori->id, 'quantity' => 3],    // 45.000
+                    ['menu_id' => $mentai->id, 'quantity' => 2], // 34.000
                 ],
             ])
             ->assertRedirect(route('sales.index'))
             ->assertSessionHas('success');
 
         $sale = Sale::firstOrFail();
-        $this->assertSame(81000.0, (float) $sale->total_revenue);
+        $this->assertSame(79000.0, (float) $sale->total_revenue);
         $this->assertCount(2, $sale->saleDetails);
 
         // Index & Detail & Dashboard show live calculated numbers
@@ -67,20 +73,20 @@ class SalesTest extends TestCase
             ->get(route('sales.index', ['event_id' => $event->id]))
             ->assertOk()
             ->assertSee('Festival Kuliner Senayan')
-            ->assertSee('Rp 81.000')
+            ->assertSee('Rp 79.000')
             ->assertSee('5 Porsi');
 
         $this->actingAs($admin)
             ->get(route('sales.show', $sale))
             ->assertOk()
-            ->assertSee('Dimsum Ayam Original')
+            ->assertSee('Dimsum Ori')
             ->assertSee('Rp 45.000')
-            ->assertSee('Rp 81.000');
+            ->assertSee('Rp 79.000');
 
         $this->actingAs($owner)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Rp 81.000')
+            ->assertSee('Rp 79.000')
             ->assertSee('5 Porsi');
 
         // Admin edits sale items and total recalculates
@@ -90,7 +96,7 @@ class SalesTest extends TestCase
                 'employee_id' => $employee->id,
                 'sale_date' => now()->format('Y-m-d\TH:i'),
                 'items' => [
-                    ['menu_id' => $ayam->id, 'quantity' => 10], // 150.000
+                    ['menu_id' => $ori->id, 'quantity' => 10], // 150.000
                 ],
             ])
             ->assertRedirect(route('sales.index'))
@@ -187,11 +193,12 @@ class SalesTest extends TestCase
         $ownSale = Sale::where('event_id', $assignedEvent->id)->firstOrFail();
         $this->assertSame($budi->id, $ownSale->employee_id);
 
-        // Karyawan sees own sale in index, does not see unassigned sale
+        // Karyawan sees own sale in index, does not see Kelola Menu button or unassigned sale
         $this->actingAs($karyawan)
             ->get(route('sales.index'))
             ->assertOk()
             ->assertSee('Bazar Dago CFD')
+            ->assertDontSee('Kelola Menu')
             ->assertDontSee('Event Rahasia Braga');
 
         // Karyawan can view own sale detail, forbidden on unassigned sale detail and edit/delete

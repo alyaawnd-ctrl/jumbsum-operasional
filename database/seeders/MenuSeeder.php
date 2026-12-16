@@ -14,41 +14,29 @@ class MenuSeeder extends Seeder
     {
         $menus = [
             [
-                'menu_name' => 'Dimsum Ayam Original',
+                'menu_name' => 'Dimsum Ori',
                 'selling_price' => 15000.00,
                 'is_active' => true,
             ],
             [
-                'menu_name' => 'Dimsum Udang',
-                'selling_price' => 18000.00,
-                'is_active' => true,
-            ],
-            [
-                'menu_name' => 'Dimsum Kepiting',
-                'selling_price' => 18000.00,
-                'is_active' => true,
-            ],
-            [
-                'menu_name' => 'Dimsum Jamur',
-                'selling_price' => 16000.00,
-                'is_active' => true,
-            ],
-            [
                 'menu_name' => 'Dimsum Mentai',
-                'selling_price' => 22000.00,
-                'is_active' => true,
-            ],
-            [
-                'menu_name' => 'Gyoza Panggang',
-                'selling_price' => 20000.00,
-                'is_active' => true,
-            ],
-            [
-                'menu_name' => 'Chili Oil Extra',
-                'selling_price' => 5000.00,
+                'selling_price' => 17000.00,
                 'is_active' => true,
             ],
         ];
+
+        $officialNames = array_column($menus, 'menu_name');
+
+        // Clean up unused dummy menus safely; deactivate if referenced by existing sales.
+        Menu::whereNotIn('menu_name', $officialNames)
+            ->get()
+            ->each(function (Menu $menu): void {
+                if ($menu->saleDetails()->exists()) {
+                    $menu->update(['is_active' => false]);
+                } else {
+                    $menu->delete();
+                }
+            });
 
         foreach ($menus as $menu) {
             Menu::updateOrCreate(

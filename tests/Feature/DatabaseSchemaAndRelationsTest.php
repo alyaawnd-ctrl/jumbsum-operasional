@@ -63,7 +63,9 @@ class DatabaseSchemaAndRelationsTest extends TestCase
         $this->assertNotNull($karyawan->employee);
         $this->assertSame('Budi Santoso', $karyawan->employee->name);
 
-        $this->assertDatabaseCount('menus', 7);
+        $this->assertDatabaseCount('menus', 2);
+        $this->assertDatabaseHas('menus', ['menu_name' => 'Dimsum Ori', 'selling_price' => 15000.00, 'is_active' => true]);
+        $this->assertDatabaseHas('menus', ['menu_name' => 'Dimsum Mentai', 'selling_price' => 17000.00, 'is_active' => true]);
     }
 
     public function test_all_eloquent_relationships_work_correctly(): void

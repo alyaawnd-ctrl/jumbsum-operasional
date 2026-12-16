@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -188,7 +189,7 @@ class SalesController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $resolved = $this->validateAndResolveSale($request, $user);
+        $resolved = $this->validateAndResolveSale($request, $user, $sale);
 
         DB::transaction(function () use ($sale, $resolved): void {
             $sale->update([
@@ -233,13 +234,27 @@ class SalesController extends Controller
      *     details: array<int, array{menu_id: int, quantity: int, price: float, subtotal: float}>
      * }
      */
-    protected function validateAndResolveSale(Request $request, User $user): array
+    protected function validateAndResolveSale(Request $request, User $user, ?Sale $existingSale = null): array
     {
+        $existingMenuIds = $existingSale
+            ? $existingSale->saleDetails()->pluck('menu_id')->all()
+            : [];
+
         $rules = [
             'event_id' => ['required', 'integer', 'exists:events,id'],
             'sale_date' => ['required', 'date'],
             'items' => ['required', 'array', 'min:1'],
-            'items.*.menu_id' => ['required', 'integer', 'exists:menus,id', 'distinct'],
+            'items.*.menu_id' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('menus', 'id')->where(function ($query) use ($existingMenuIds): void {
+                    $query->where('is_active', true);
+                    if ($existingMenuIds !== []) {
+                        $query->orWhereIn('id', $existingMenuIds);
+                    }
+                }),
+            ],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
         ];
 
@@ -257,7 +272,7 @@ class SalesController extends Controller
             'items.required' => 'Minimal harus memilih 1 item menu penjualan.',
             'items.min' => 'Minimal harus ada 1 item menu penjualan.',
             'items.*.menu_id.required' => 'Menu dimsum wajib dipilih pada setiap baris.',
-            'items.*.menu_id.exists' => 'Menu yang dipilih tidak valid.',
+            'items.*.menu_id.exists' => 'Menu yang dipilih tidak valid atau sudah nonaktif.',
             'items.*.menu_id.distinct' => 'Menu yang sama tidak boleh dipilih lebih dari satu baris.',
             'items.*.quantity.required' => 'Jumlah terjual wajib diisi.',
             'items.*.quantity.integer' => 'Jumlah terjual harus berupa bilangan bulat.',

@@ -1387,6 +1387,11 @@ a:hover {
         grid-template-columns: minmax(200px, 2fr) minmax(120px, 1fr) minmax(95px, 0.8fr) minmax(130px, 1fr) auto;
         gap: 12px;
     }
+
+    .js-borrow-row {
+        grid-template-columns: minmax(220px, 2fr) minmax(130px, 1fr) auto;
+        gap: 12px;
+    }
 }
 
 /* ---------- Utilities ---------- */
