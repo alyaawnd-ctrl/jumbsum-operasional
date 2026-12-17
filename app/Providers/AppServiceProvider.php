@@ -1,3 +1,4 @@
+use Illuminate\Support\Facades\URL;
 <?php
 
 namespace App\Providers;
@@ -19,6 +20,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        if (config('app.env') === 'production') {
+    URL::forceScheme('https');
+}
     }
 }
+namespace App\Providers;
