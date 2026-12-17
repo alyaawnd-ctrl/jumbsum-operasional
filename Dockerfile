@@ -19,10 +19,6 @@ RUN if [ -f package.json ]; then npm install && npm run build; fi
 
 # Beri izin folder storage & cache
 RUN chmod -R 775 storage bootstrap/cache
-
-# Buat file SQLite & jalankan migrasi + seeder otomatis
-RUN touch database/database.sqlite \
-    && php artisan migrate --force --seed || true
     
 # Buat file SQLite & jalankan migrasi + seeder otomatis
 RUN touch database/database.sqlite \
