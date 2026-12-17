@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Owner JumbSum',
                 'username' => 'owner',
-                'password' => Hash::make('Jumbsum@2026'),
+                'password' => Hash::make('Owner12345678'),
                 'role' => 'owner',
                 'is_active' => true,
             ]
@@ -30,7 +30,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Admin JumbSum',
                 'username' => 'admin',
-                'password' => Hash::make('Jumbsum@2026'),
+                'password' => Hash::make('Adminjumbsum123'),
                 'role' => 'admin',
                 'is_active' => true,
             ]
@@ -41,7 +41,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Budi Santoso',
                 'username' => 'karyawan1',
-                'password' => Hash::make('Jumbsum@2026'),
+                'password' => Hash::make('Karyawan12345678'),
                 'role' => 'karyawan',
                 'is_active' => true,
             ]
