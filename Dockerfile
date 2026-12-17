@@ -24,5 +24,9 @@ RUN chmod -R 775 storage bootstrap/cache
 RUN touch database/database.sqlite \
     && php artisan migrate --force --seed || true
     
+# Buat file SQLite & jalankan migrasi + seeder otomatis
+RUN touch database/database.sqlite \
+    && php artisan migrate --force --seed || true
+    
 # Jalankan Laravel
 CMD php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
