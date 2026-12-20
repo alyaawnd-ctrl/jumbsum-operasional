@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
         $karyawanUser = User::updateOrCreate(
             ['email' => 'karyawan@jumbsum.com'],
             [
-                'name' => 'Budi Santoso',
+                'name' => 'Joko',
                 'username' => 'karyawan1',
                 'password' => Hash::make('Karyawan12345678'),
                 'role' => 'karyawan',
@@ -50,7 +50,7 @@ class UserSeeder extends Seeder
         Employee::updateOrCreate(
             ['user_id' => $karyawanUser->id],
             [
-                'name' => 'Budi Santoso',
+                'name' => 'Joko',
                 'phone' => '081234567890',
                 'address' => 'Jl. Merdeka No. 10, Bandung',
                 'status' => 'aktif',
